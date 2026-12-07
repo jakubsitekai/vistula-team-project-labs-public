@@ -10,15 +10,9 @@ public class StudentCard implements StudentInfo {
         this.group = group;
     }
 
-    public String getStudentId() {
-        return studentId;
-    }
+    public String getStudentId() { return studentId; }
 
-    public int getGroup() {
-        return group;
-    }
+    public int getGroup() { return group; }
 
-    public static StudentCard me() {
-        return new StudentCard( "vistula-team-project-72662-new", 1);
-    }
+    public static StudentCard me() { return new StudentCard( "vistula-team-project-72662-new", 3); }
 }
