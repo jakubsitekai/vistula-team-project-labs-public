@@ -1,2 +1,2 @@
 package labs;
-public interface StudentInfo { String getStudentId(); int getGroup(); }
+public interface StudentInfo { String getStudentId(); int getGroup(); String getName(); }
