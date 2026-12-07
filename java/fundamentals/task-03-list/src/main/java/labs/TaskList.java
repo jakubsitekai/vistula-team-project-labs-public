@@ -21,9 +21,9 @@ public class TaskList {
 
     public List<String> containing(String text) {
         List<String> result = new ArrayList<>();
-        for (String t : tasks) {
-            if (t.contains(text)) {
-                result.add(t);
+        for (String task : tasks) {
+            if (task.contains(text)) {
+                result.add(task);
             }
         }
         return result;
