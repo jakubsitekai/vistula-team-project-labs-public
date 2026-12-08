@@ -1,12 +1,96 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>Book laboratory</title>
 <h1>Book laboratory</h1>
-<form id="book-form"><label>Title <input id="title" required></label> <label>Description <input id="description"></label> <button>Add book</button></form>
+<form id="book-form">
+    <label>Title <input id="title" required></label>
+    <label>Description <input id="description"></label>
+    <label>ISBN <input id="isbn"></label>
+    <button id="save-book">Add book</button>
+    <button id="cancel-edit" type="button" hidden>Cancel edit</button>
+</form>
 <p id="status" role="status"></p><ul id="books"></ul>
 <script>
-const form=document.querySelector('#book-form'), list=document.querySelector('#books'), status=document.querySelector('#status');
-async function request(url,options){const r=await fetch(url,options); if(!r.ok) throw Error('HTTP '+r.status); return r.status===204?null:r.json();}
-async function refresh(){const books=await request('/api/books');list.replaceChildren();for(const b of books){const li=document.createElement('li');li.textContent=b.title+' — '+b.description+' ';const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=async()=>{const title=prompt('Title',b.title);if(title===null)return;const description=prompt('Description',b.description);if(description===null)return;try{await request('/api/books/'+b.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description})});await refresh();}catch(e){status.textContent=e.message;}};const del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{try{await request('/api/books/'+b.id,{method:'DELETE'});await refresh();}catch(e){status.textContent=e.message;}};li.append(edit,del);list.append(li);}}
-form.onsubmit=async e=>{e.preventDefault();try{await request('/api/books',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:document.querySelector('#title').value,description:document.querySelector('#description').value})});form.reset();await refresh();}catch(err){status.textContent=err.message;}};
-refresh().catch(e=>status.textContent=e.message);
+const form = document.querySelector('#book-form');
+const list = document.querySelector('#books');
+const statusMessage = document.querySelector('#status');
+const titleInput = document.querySelector('#title');
+const descriptionInput = document.querySelector('#description');
+const isbnInput = document.querySelector('#isbn');
+const saveBook = document.querySelector('#save-book');
+const cancelEdit = document.querySelector('#cancel-edit');
+let editingBook = null;
+
+async function request(url, options) {
+    const response = await fetch(url, options);
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    return response.status === 204 ? null : response.json();
+}
+
+function resetForm() {
+    editingBook = null;
+    form.reset();
+    saveBook.textContent = 'Add book';
+    cancelEdit.hidden = true;
+}
+
+function editBook(book) {
+    editingBook = book;
+    titleInput.value = book.title;
+    descriptionInput.value = book.description ?? '';
+    isbnInput.value = book.isbn ?? '';
+    saveBook.textContent = 'Save changes';
+    cancelEdit.hidden = false;
+    titleInput.focus();
+}
+
+async function refresh() {
+    const books = await request('/api/books');
+    list.replaceChildren();
+    for (const book of books) {
+        const row = document.createElement('li');
+        row.textContent = book.title + ' — ' + (book.description ?? '') +
+            ' (ISBN: ' + (book.isbn || 'none') + ') ';
+        const edit = document.createElement('button');
+        edit.textContent = 'Edit';
+        edit.onclick = () => editBook(book);
+        const remove = document.createElement('button');
+        remove.textContent = 'Delete';
+        remove.onclick = async () => {
+            try {
+                await request('/api/books/' + book.id, { method: 'DELETE' });
+                if (editingBook?.id === book.id) resetForm();
+                await refresh();
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            }
+        };
+        row.append(edit, remove);
+        list.append(row);
+    }
+}
+
+cancelEdit.onclick = resetForm;
+form.onsubmit = async event => {
+    event.preventDefault();
+    statusMessage.textContent = '';
+    const url = editingBook ? '/api/books/' + editingBook.id : '/api/books';
+    try {
+        await request(url, {
+            method: editingBook ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: titleInput.value,
+                description: descriptionInput.value,
+                isbn: isbnInput.value,
+                authorId: editingBook?.authorId ?? null
+            })
+        });
+        resetForm();
+        await refresh();
+    } catch (error) {
+        statusMessage.textContent = error.message;
+    }
+};
+
+refresh().catch(error => statusMessage.textContent = error.message);
 </script></html>
