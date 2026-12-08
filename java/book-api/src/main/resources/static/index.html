@@ -81,7 +81,8 @@ form.onsubmit = async event => {
             body: JSON.stringify({
                 title: titleInput.value,
                 description: descriptionInput.value,
-                isbn: isbnInput.value
+                isbn: isbnInput.value,
+                authorId: editingBook?.authorId ?? null
             })
         });
         resetForm();
