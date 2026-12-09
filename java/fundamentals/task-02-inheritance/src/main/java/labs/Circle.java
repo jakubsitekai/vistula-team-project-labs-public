@@ -1,2 +1,7 @@
 package labs;
-public class Circle extends Shape { public Circle(double radius){ super("circle"); /* TODO */ } public double area(){return 0;} }
+public class Circle extends Shape {
+    public double radius;
+     public Circle(String name, double radius)
+     { super("circle");}
+      public double area(){return Math.PI * radius * radius;} }
+
