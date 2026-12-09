@@ -1,8 +1,28 @@
 package labs;
+
 import java.util.*;
+
 public class TaskList {
-    public void add(String title) { /* TODO */ }
-    public boolean remove(String title) { return false; }
-    public List<String> all() { return List.of(); }
-    public List<String> containing(String text) { return List.of(); }
+    private final List<String> tasks = new ArrayList<>();
+
+    public void add(String title) {
+        Objects.requireNonNull(title, "title must not be null");
+        tasks.add(title);
+    }
+
+    public boolean remove(String title) {
+        Objects.requireNonNull(title, "title must not be null");
+        return tasks.remove(title);
+    }
+
+    public List<String> all() {
+        return List.copyOf(tasks);
+    }
+
+    public List<String> containing(String text) {
+        Objects.requireNonNull(text, "text must not be null");
+        return tasks.stream()
+                .filter(task -> task.contains(text))
+                .toList();
+    }
 }
