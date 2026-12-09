@@ -20,6 +20,6 @@ public class StudentCard implements StudentInfo {
     }
 
     public static StudentCard me() {
-        return new StudentCard("73399", 5); // замени 11 на номер своей группы
+        return new StudentCard("vistula-team-project-73399", 5);
     }
 }
