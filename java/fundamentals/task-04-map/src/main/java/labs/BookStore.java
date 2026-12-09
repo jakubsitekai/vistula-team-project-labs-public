@@ -1,9 +1,36 @@
 package labs;
+
 import java.util.*;
+
 public class BookStore {
-    public boolean create(Book b){return false;}
-    public Optional<Book> find(int id){return Optional.empty();}
-    public boolean update(Book b){return false;}
-    public boolean delete(int id){return false;}
-    public int size(){return 0;}
+
+    private final Map<Integer, Book> books = new HashMap<>();
+
+    public boolean create(Book b) {
+        if (books.containsKey(b.id())) {
+            return false;
+        }
+        books.put(b.id(), b);
+        return true;
+    }
+
+    public Optional<Book> find(int id) {
+        return Optional.ofNullable(books.get(id));
+    }
+
+    public boolean update(Book b) {
+        if (!books.containsKey(b.id())) {
+            return false;
+        }
+        books.put(b.id(), b);
+        return true;
+    }
+
+    public boolean delete(int id) {
+        return books.remove(id) != null;
+    }
+
+    public int size() {
+        return books.size();
+    }
 }
