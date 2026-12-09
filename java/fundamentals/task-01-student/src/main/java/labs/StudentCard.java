@@ -20,6 +20,6 @@ public class StudentCard implements StudentInfo {
     }
 
     public static StudentCard me() {
-        return new StudentCard("YOUR_GITHUB_LOGIN", 11);
+        return new StudentCard("metin73991", 11); // <-- change 11 to your group number
     }
 }
