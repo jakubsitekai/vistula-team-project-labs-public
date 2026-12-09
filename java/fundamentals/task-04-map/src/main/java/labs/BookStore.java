@@ -1,9 +1,32 @@
 package labs;
-import java.util.*;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
 public class BookStore {
-    public boolean create(Book b){return false;}
-    public Optional<Book> find(int id){return Optional.empty();}
-    public boolean update(Book b){return false;}
-    public boolean delete(int id){return false;}
-    public int size(){return 0;}
+    private final Map<Integer, Book> books = new HashMap<>();
+
+    public boolean create(Book b) {
+        Objects.requireNonNull(b);
+        return books.putIfAbsent(b.id(), b) == null;
+    }
+
+    public Optional<Book> find(int id) {
+        return Optional.ofNullable(books.get(id));
+    }
+
+    public boolean update(Book b) {
+        Objects.requireNonNull(b);
+        return books.replace(b.id(), b) != null;
+    }
+
+    public boolean delete(int id) {
+        return books.remove(id) != null;
+    }
+
+    public int size() {
+        return books.size();
+    }
 }
