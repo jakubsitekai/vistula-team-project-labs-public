@@ -1,7 +1,22 @@
 package labs;
 public class StudentCard implements StudentInfo {
-    public StudentCard(String studentId, int group) { /* TODO */ }
-    public String getStudentId() { return ""; }
-    public int getGroup() { return 0; }
-    public static StudentCard me() { return new StudentCard("TODO", 0); }
+    private final int group;
+    private final String studentId;
+    public StudentCard(String studentId, int group) 
+    {
+        this.studentId = studentId;
+        this.group = group;
+    }
+    public String getStudentId() 
+    {
+        return studentId;
+    }
+    public int getGroup() 
+    { 
+        return group; 
+    }
+    public static StudentCard me() 
+    { 
+        return new StudentCard("vistula-team-project-73196", 6); 
+    }
 }
