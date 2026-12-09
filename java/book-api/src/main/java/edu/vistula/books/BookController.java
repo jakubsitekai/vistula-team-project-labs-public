@@ -9,40 +9,58 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/books")
 public class BookController {
     private final BookRepository repository;
+    private final AuthorRepository authorRepository;
 
-    public BookController(BookRepository repository) {
+    public BookController(BookRepository repository, AuthorRepository authorRepository) {
         this.repository = repository;
+        this.authorRepository = authorRepository;
     }
 
     @GetMapping
-    public List<Book> all() {
-        return repository.findAll();
+    public List<BookResponse> all() {
+        return repository.findAll().stream().map(BookResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public Book get(@PathVariable Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    public BookResponse get(@PathVariable Long id) {
+        return BookResponse.from(findBook(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Book create(@RequestBody Book book) {
-        return repository.save(new Book(book.getTitle(), book.getDescription(), book.getIsbn()));
+    public BookResponse create(@RequestBody BookRequest request) {
+        Author author = resolveAuthor(request.authorId());
+        Book saved = repository.save(new Book(request.title(), request.description(), request.isbn(), author));
+        return BookResponse.from(saved);
     }
 
     @PutMapping("/{id}")
-    public Book update(@PathVariable Long id, @RequestBody Book input) {
-        Book existing = get(id);
-        existing.setTitle(input.getTitle());
-        existing.setDescription(input.getDescription());
-        existing.setIsbn(input.getIsbn());
-        return repository.save(existing);
+    public BookResponse update(@PathVariable Long id, @RequestBody BookRequest request) {
+        Book existing = findBook(id);
+        Author author = resolveAuthor(request.authorId());
+        existing.setTitle(request.title());
+        existing.setDescription(request.description());
+        existing.setIsbn(request.isbn());
+        existing.setAuthor(author);
+        return BookResponse.from(repository.save(existing));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        repository.delete(get(id));
+        repository.delete(findBook(id));
+    }
+
+    private Book findBook(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    private Author resolveAuthor(Long authorId) {
+        if (authorId == null) {
+            return null;
+        }
+        return authorRepository.findById(authorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

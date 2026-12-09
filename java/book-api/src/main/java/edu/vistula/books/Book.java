@@ -11,16 +11,24 @@ public class Book {
     private String description;
     private String isbn;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Author author;
+
     public Book() {}
 
     public Book(String title, String description) {
-        this(title, description, null);
+        this(title, description, null, null);
     }
 
     public Book(String title, String description, String isbn) {
+        this(title, description, isbn, null);
+    }
+
+    public Book(String title, String description, String isbn, Author author) {
         this.title = title;
         this.description = description;
         this.isbn = isbn;
+        this.author = author;
     }
 
     public Long getId() {
@@ -49,6 +57,14 @@ public class Book {
 
     public void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+
+    public Author getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(Author author) {
+        this.author = author;
     }
 
     @Transient

@@ -9,9 +9,11 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/authors")
 public class AuthorController {
     private final AuthorRepository repository;
+    private final BookRepository bookRepository;
 
-    public AuthorController(AuthorRepository repository) {
+    public AuthorController(AuthorRepository repository, BookRepository bookRepository) {
         this.repository = repository;
+        this.bookRepository = bookRepository;
     }
 
     @GetMapping
@@ -23,6 +25,14 @@ public class AuthorController {
     public Author get(@PathVariable Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/{id}/books")
+    public List<BookResponse> booksByAuthor(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return bookRepository.findByAuthorId(id).stream().map(BookResponse::from).toList();
     }
 
     @PostMapping
