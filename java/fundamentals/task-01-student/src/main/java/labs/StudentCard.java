@@ -19,6 +19,6 @@ public class StudentCard implements StudentInfo {
     }
 
     public static StudentCard me() {
-        return new StudentCard("alinkamalinka73686", 11);
+        return new StudentCard("alinkamalinka73686", 5);
     }
 }
