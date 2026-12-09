@@ -1,0 +1,19 @@
+public class StudentCard implements StudentInfo {
+    private final String githubLogin;
+    private final int group;
+
+    public StudentCard(String githubLogin, int group) {
+        this.githubLogin = githubLogin;
+        this.group = group;
+    }
+
+    @Override
+    public String getGithubLogin() { return githubLogin; }
+
+    @Override
+    public int getGroup() { return group; }
+
+    public static StudentCard me() {
+        return new StudentCard("your-github", 11);
+    }
+}
