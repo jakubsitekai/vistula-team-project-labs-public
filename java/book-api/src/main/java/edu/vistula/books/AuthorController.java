@@ -16,9 +16,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthorController {
 
     private final AuthorRepository authorRepository;
+    private final BookRepository bookRepository;
 
-    public AuthorController(AuthorRepository authorRepository) {
+    public AuthorController(AuthorRepository authorRepository, BookRepository bookRepository) {
         this.authorRepository = authorRepository;
+        this.bookRepository = bookRepository;
     }
 
     @GetMapping
@@ -30,6 +32,14 @@ public class AuthorController {
     public Author get(@PathVariable Long id) {
         return authorRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/{id}/books")
+    public List<BookResponse> booksByAuthor(@PathVariable Long id) {
+        get(id);
+        return bookRepository.findByAuthorId(id).stream()
+                .map(BookResponse::from)
+                .toList();
     }
 
     @PostMapping
