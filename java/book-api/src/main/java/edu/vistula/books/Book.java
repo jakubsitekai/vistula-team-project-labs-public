@@ -14,6 +14,7 @@ public class Book {
     private Long id;
     private String title;
     private String description;
+    private String isbn;
 
     public Book() {
     }
@@ -21,6 +22,12 @@ public class Book {
     public Book(String title, String description) {
         this.title = title;
         this.description = description;
+    }
+
+    public Book(String title, String description, String isbn) {
+        this.title = title;
+        this.description = description;
+        this.isbn = isbn;
     }
 
     public Long getId() {
@@ -41,6 +48,14 @@ public class Book {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
     }
 
     @Transient
