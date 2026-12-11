@@ -1,0 +1,33 @@
+package edu.vistula.books;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/authors")
+public class AuthorController {
+    private final AuthorRepository authorRepository;
+    private final BookRepository bookRepository;
+
+    public AuthorController(AuthorRepository authorRepository, BookRepository bookRepository){
+        this.authorRepository = authorRepository;
+        this.bookRepository = bookRepository;
+    }
+
+    @GetMapping public List<Author> all(){return authorRepository.findAll();}
+
+    @GetMapping("/{id}") public Author get(@PathVariable Long id){
+        return authorRepository.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping @ResponseStatus(HttpStatus.CREATED)
+    public Author create(@RequestBody Author author){
+        return authorRepository.save(new Author(author.getFirstName(), author.getLastName()));
+    }
+
+    @GetMapping("/{id}/books") public List<Book> books(@PathVariable Long id){
+        get(id);
+        return bookRepository.findByAuthor_Id(id);
+    }
+}
