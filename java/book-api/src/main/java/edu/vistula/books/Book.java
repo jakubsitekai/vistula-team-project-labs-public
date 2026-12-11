@@ -6,6 +6,7 @@ public class Book {
     private Long id;
     private String title;
     private String description;
+    private String author;
     public Book() {}
     public Book(String title,String description){this.title=title;this.description=description;}
     public Long getId(){return id;}
