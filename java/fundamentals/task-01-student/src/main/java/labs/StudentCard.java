@@ -13,5 +13,5 @@ public class StudentCard implements StudentInfo {
 
     public int getGroup() { return group; }
 
-    public static StudentCard me() { return new StudentCard("79757-meriem", 1); }
+    public static StudentCard me() { return new StudentCard("79757-meriem", 11); }
 }
