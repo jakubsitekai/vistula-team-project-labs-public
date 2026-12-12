@@ -1,5 +1,6 @@
 package edu.vistula.books;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -9,6 +10,10 @@ public class Book {
     private String title;
     private String description;
     private String isbn;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private Author author;
 
     public Book() {}
     public Book(String title, String description) {
@@ -23,6 +28,13 @@ public class Book {
     public void setDescription(String description) { this.description = description; }
     public String getIsbn() { return isbn; }
     public void setIsbn(String isbn) { this.isbn = isbn; }
+
+    @JsonIgnore
+    public Author getAuthor() { return author; }
+    public void setAuthor(Author author) { this.author = author; }
+
+    @Transient
+    public Long getAuthorId() { return author == null ? null : author.getId(); }
 
     @Transient
     public String getStudentId() { return "vistula-team-project-72564"; }
